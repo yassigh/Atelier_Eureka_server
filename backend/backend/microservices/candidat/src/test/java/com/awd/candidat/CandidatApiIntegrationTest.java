@@ -29,7 +29,7 @@ class CandidatApiIntegrationTest {
              "address":{"street":"Avenue Habib Bourguiba","houseNumber":"12","zipCode":"1001"}}
             """;
 
-    private long post(String url, String body) throws Exception {
+    private long doPost(String url, String body) throws Exception {
         String json = mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
