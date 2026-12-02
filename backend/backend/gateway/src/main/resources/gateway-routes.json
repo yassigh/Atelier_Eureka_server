@@ -1,3 +1,12 @@
-{
-  "gateway.routes.file": "gateway-routes.json"
-}
+[
+  {
+    "id": "CANDIDATURE",
+    "uri": "http://localhost:8085",
+    "predicates": ["Path=/candidature/**"]
+  },
+  {
+    "id": "CANDIDAT",
+    "uri": "http://localhost:8081",
+    "predicates": ["Path=/candidates/**"]
+  }
+]

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.route.RouteLocator;
+import org.springframework.cloud.gateway.route.builder.BooleanSpec;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Bean;
@@ -43,11 +44,14 @@ public class DynamicGatewayConfig {
                 List<String> predicates = (List<String>) r.get("predicates");
 
                 routesBuilder.route(id, spec -> {
-                    // apply each predicate defined in the JSON array
+                    BooleanSpec booleanSpec = null;
                     for (String p : predicates) {
-                        spec = spec.predicate(p);
+                        if (p.startsWith("Path=")) {
+                            String[] patterns = p.substring("Path=".length()).split(",");
+                            booleanSpec = (booleanSpec == null) ? spec.path(patterns) : booleanSpec.and().path(patterns);
+                        }
                     }
-                    return spec.uri(uri);
+                    return (booleanSpec != null ? booleanSpec : spec.path("/**")).uri(uri);
                 });
             }
         }
